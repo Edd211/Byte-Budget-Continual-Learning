@@ -1,0 +1,25 @@
+After task 1:
+Task 1: 92.25%
+After task 2:
+Task 1: 81.00%
+Task 2: 67.05%
+After task 3:
+Task 1: 79.20%
+Task 2: 42.90%
+Task 3: 55.75%
+After task 4:
+Task 1: 77.00%
+Task 2: 33.75%
+Task 3: 34.70%
+Task 4: 72.55%
+After task 5:
+Task 1: 53.75%
+Task 2: 32.45%
+Task 3: 31.10%
+Task 4: 66.55%
+Task 5: 66.00%
+
+Final average accuracy: 49.97%
+Average forgetting: 25.94%
+Buffer capacity: 455 (144 B/sample)
+Config: {'buffer': 'latent', 'budget_kib': 64, 'latent_channels': 4, 'bits': 4, 'ae_path': 'autoencoder4_b4.pth', 'alpha': 0.3, 'beta': 1.0, 'no_ace': False, 'no_cosine': False, 'recon_prob': 0.5, 'bn': False, 'insert_first': True, 'refresh': True, 'dark_mask': True, 'int8_logits': True, 'der_l': True, 'epochs': 5, 'seed': 0, 'name': 'derl_4c4b'}

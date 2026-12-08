@@ -1,0 +1,24 @@
+After task 1:
+Task 1: 94.70%
+After task 2:
+Task 1: 0.00%
+Task 2: 74.00%
+After task 3:
+Task 1: 0.00%
+Task 2: 0.00%
+Task 3: 80.40%
+After task 4:
+Task 1: 0.00%
+Task 2: 0.00%
+Task 3: 0.00%
+Task 4: 93.05%
+After task 5:
+Task 1: 0.00%
+Task 2: 0.00%
+Task 3: 0.00%
+Task 4: 0.00%
+Task 5: 89.75%
+
+Final average accuracy: 17.95%
+Average forgetting: 85.54%
+Config: {'buffer': 'none', 'budget_kib': 64, 'latent_channels': 8, 'ae_path': 'autoencoder.pth', 'alpha': 0.3, 'beta': 1.0, 'no_ace': True, 'no_cosine': True, 'recon_prob': 0.5, 'bn': False, 'name': 'finetune', 'epochs': 5, 'seed': 0}

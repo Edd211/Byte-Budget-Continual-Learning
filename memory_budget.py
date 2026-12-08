@@ -1,37 +1,34 @@
-
 # memory_budget.py
+# Single source of truth: byte accounting lives in continual_learning/der.py
+from continual_learning.der import bytes_per_sample
 
-# CIFAR-10 image storage
-RAW_IMAGE_BYTES = 32 * 32 * 3
-LABEL_BYTES = 1
 NUM_CLASSES = 10
-LOGIT_BYTES = NUM_CLASSES * 4 
-LATENT_SHAPE = (8, 8, 8)
-LATENT_BYTES = 8 * 8 * 8 * 4  
 
-# Experimental memory limits
 BYTE_BUDGETS = {
     "small": 32 * 1024,
     "medium": 64 * 1024,
-    "large": 128 * 1024
+    "large": 128 * 1024,
 }
 
-# Total bytes required per replay sample
-RAW_SAMPLE_BYTES = RAW_IMAGE_BYTES + LABEL_BYTES + LOGIT_BYTES
+# What the buffers ACTUALLY store:
+#   raw:    uint8 image + 1 B label + fp16 logits
+#   latent: uint8 latent + fp16 scale + 1 B label + fp16 logits
+FORMATS = {
+    "raw uint8 image (3x32x32)": bytes_per_sample(NUM_CLASSES),
+    "latent 8x8x8 uint8": bytes_per_sample(NUM_CLASSES, latent_shape=(8, 8, 8)),
+    "latent 4x8x8 uint8": bytes_per_sample(NUM_CLASSES, latent_shape=(4, 8, 8)),
+    "latent 2x8x8 uint8": bytes_per_sample(NUM_CLASSES, latent_shape=(2, 8, 8)),
+}
 
-COMPRESSED_SAMPLE_BYTES = (
-    LATENT_BYTES + LABEL_BYTES + LOGIT_BYTES
-)
+raw_bytes = FORMATS["raw uint8 image (3x32x32)"]
 
-print("Raw sample:", RAW_SAMPLE_BYTES, "bytes")
-print("Compressed sample:", COMPRESSED_SAMPLE_BYTES, "bytes")
+print(f"{'Format':<28}{'B/sample':>10}{'vs raw':>9}", end="")
+for name in BYTE_BUDGETS:
+    print(f"{name:>10}", end="")
+print()
 
-print("\nReplay buffer capacities:")
-
-for name, budget in BYTE_BUDGETS.items():
-    raw_capacity = budget // RAW_SAMPLE_BYTES
-    compressed_capacity = budget // COMPRESSED_SAMPLE_BYTES
-
-    print(f"\n{name.capitalize()} budget: {budget} bytes")
-    print("Raw samples:", raw_capacity)
-    print("Compressed samples:", compressed_capacity)
+for fmt, size in FORMATS.items():
+    print(f"{fmt:<28}{size:>10}{raw_bytes / size:>8.1f}x", end="")
+    for budget in BYTE_BUDGETS.values():
+        print(f"{budget // size:>10}", end="")
+    print()

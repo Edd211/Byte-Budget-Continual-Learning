@@ -1,9 +1,6 @@
-
-from torchvision import datasets, transforms
-from torch.utils.data import Subset
 from collections import Counter
+from torch.utils.data import Subset
 
-# CIFAR-10 classes
 classes = [
     "airplane", "automobile",
     "bird", "cat",
@@ -12,7 +9,7 @@ classes = [
     "ship", "truck"
 ]
 
-# Five sequential tasks
+# Five sequential tasks (class-incremental split CIFAR-10)
 tasks = [
     [0, 1],
     [2, 3],
@@ -21,23 +18,8 @@ tasks = [
     [8, 9]
 ]
 
-transform = transforms.ToTensor()
 
-train_dataset = datasets.CIFAR10(
-    root="./data",
-    train=True,
-    download=False,
-    transform=transform
-)
-
-test_dataset = datasets.CIFAR10(
-    root="./data",
-    train=False,
-    download=False,
-    transform=transform
-)
-
-def create_tasks(dataset):
+def create_tasks(dataset, verbose=True):
     task_datasets = []
 
     for task_number, task_classes in enumerate(tasks):
@@ -45,26 +27,23 @@ def create_tasks(dataset):
             i for i, label in enumerate(dataset.targets)
             if label in task_classes
         ]
+        task_datasets.append(Subset(dataset, indices))
 
-        task_dataset = Subset(dataset, indices)
-        task_datasets.append(task_dataset)
-
-        print(f"\nTask {task_number + 1}")
-
-        counts = Counter(
-            dataset.targets[i] for i in indices
-        )
-
-        for class_id in task_classes:
-            print(classes[class_id], counts[class_id])
-
-        print("Total samples:", len(task_dataset))
+        if verbose:
+            counts = Counter(dataset.targets[i] for i in indices)
+            print(f"\nTask {task_number + 1}")
+            for class_id in task_classes:
+                print(classes[class_id], counts[class_id])
+            print("Total samples:", len(indices))
 
     return task_datasets
 
 
-train_tasks = create_tasks(train_dataset)
-test_tasks = create_tasks(test_dataset)
+# Importing this module has no side effects; run it directly to inspect splits.
+if __name__ == "__main__":
+    from dataset import train_dataset, test_dataset
 
-print("\nNumber of training tasks:", len(train_tasks))
-print("Number of testing tasks:", len(test_tasks))
+    train_tasks = create_tasks(train_dataset)
+    test_tasks = create_tasks(test_dataset)
+    print("\nNumber of training tasks:", len(train_tasks))
+    print("Number of testing tasks:", len(test_tasks))

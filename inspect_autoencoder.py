@@ -1,3 +1,4 @@
+import argparse
 
 import torch
 import matplotlib.pyplot as plt
@@ -6,67 +7,62 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 
 from models.autoencoder import Autoencoder
+from continual_learning.der import LatentReplayBuffer
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--latent-channels", type=int, default=8)
+parser.add_argument("--ae-path", default="autoencoder.pth")
+parser.add_argument("--out", default="reconstruction_results.png")
+args = parser.parse_args()
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 test_dataset = datasets.CIFAR10(
-    root="./data",
-    train=False,
-    download=False,
+    root="./data", train=False, download=False,
     transform=transforms.ToTensor()
 )
+test_loader = DataLoader(test_dataset, batch_size=64, shuffle=False)
 
-test_loader = DataLoader(
-    test_dataset,
-    batch_size=64,
-    shuffle=False
-)
-
-# Load trained autoencoder
-model = Autoencoder(latent_channels=8).to(device)
+model = Autoencoder(latent_channels=args.latent_channels).to(device)
 model.load_state_dict(
-    torch.load("autoencoder.pth", map_location=device, weights_only=True)
+    torch.load(args.ae_path, map_location=device, weights_only=True)
 )
-
 model.eval()
 
-# Evaluate reconstruction quality
-total_loss = 0
-criterion = torch.nn.MSELoss(reduction="sum")
+# Uses the real storage path (uint8 latent + fp16 scale) via the buffer
+buffer = LatentReplayBuffer(1, model, device)
+
+float_sse = quant_sse = 0.0
 
 with torch.no_grad():
     for images, _ in test_loader:
         images = images.to(device)
-        reconstructed = model(images)
 
-        total_loss += criterion(reconstructed, images).item()
+        float_sse += ((model(images) - images) ** 2).sum().item()
 
-test_loss = total_loss / (len(test_dataset) * 3 * 32 * 32)
+        stored = buffer._pack(images)
+        quant_sse += ((buffer._unpack(stored) - images) ** 2).sum().item()
 
-print("Test reconstruction MSE:", test_loss)
+n = len(test_dataset) * 3 * 32 * 32
+print(f"Test MSE (float latent):      {float_sse / n:.6f}")
+print(f"Test MSE (uint8 stored latent): {quant_sse / n:.6f}")
 
-# Get images for visualization
 images, _ = next(iter(test_loader))
 images = images[:8].to(device)
 
 with torch.no_grad():
-    reconstructed = model(images)
+    reconstructed = buffer._unpack(buffer._pack(images))
 
-# Display original and reconstructed images
 fig, axes = plt.subplots(2, 8, figsize=(16, 4))
-
 for i in range(8):
-    original = images[i].cpu().permute(1, 2, 0)
-    decoded = reconstructed[i].cpu().permute(1, 2, 0)
-
-    axes[0, i].imshow(original)
+    axes[0, i].imshow(images[i].cpu().permute(1, 2, 0))
     axes[0, i].axis("off")
     axes[0, i].set_title("Original")
 
-    axes[1, i].imshow(decoded)
+    axes[1, i].imshow(reconstructed[i].cpu().permute(1, 2, 0).clamp(0, 1))
     axes[1, i].axis("off")
-    axes[1, i].set_title("Reconstructed")
+    axes[1, i].set_title("Stored + decoded")
 
 plt.tight_layout()
-plt.savefig("reconstruction_results.png")
-plt.show()
+plt.savefig(args.out)
+print("Saved", args.out)

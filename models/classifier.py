@@ -1,25 +1,25 @@
-
 import torch
 import torch.nn as nn
 
 
 class CNNClassifier(nn.Module):
 
-    def __init__(self, num_classes=10):
+    def __init__(self, num_classes=10, batch_norm=False):
         super().__init__()
 
+        def block(c_in, c_out):
+            layers = [nn.Conv2d(c_in, c_out, kernel_size=3, padding=1)]
+            if batch_norm:
+                layers.append(nn.BatchNorm2d(c_out))
+            layers += [nn.ReLU(), nn.MaxPool2d(2)]
+            return layers
+
+        # With batch_norm=False the layer order/indices are identical to the
+        # original, so existing .pth checkpoints still load.
         self.features = nn.Sequential(
-            nn.Conv2d(3, 32, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-
-            nn.Conv2d(32, 64, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-
-            nn.Conv2d(64, 128, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2)
+            *block(3, 32),
+            *block(32, 64),
+            *block(64, 128),
         )
 
         self.classifier = nn.Sequential(

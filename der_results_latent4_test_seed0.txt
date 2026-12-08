@@ -1,0 +1,24 @@
+After task 1:
+Task 1: 94.60%
+After task 2:
+Task 1: 87.20%
+Task 2: 60.00%
+After task 3:
+Task 1: 82.75%
+Task 2: 46.70%
+Task 3: 43.75%
+After task 4:
+Task 1: 79.95%
+Task 2: 39.95%
+Task 3: 40.70%
+Task 4: 64.60%
+After task 5:
+Task 1: 66.60%
+Task 2: 37.40%
+Task 3: 37.65%
+Task 4: 59.10%
+Task 5: 51.90%
+
+Final average accuracy: 50.53%
+Average forgetting: 15.55%
+Config: {'buffer': 'latent', 'budget_kib': 64, 'latent_channels': 4, 'ae_path': 'autoencoder4.pth', 'alpha': 0.3, 'beta': 1.0, 'no_ace': False, 'no_cosine': False, 'recon_prob': 0.5, 'bn': False, 'name': 'latent4_test', 'epochs': 5, 'seed': 0}
