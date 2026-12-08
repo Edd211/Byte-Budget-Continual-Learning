@@ -10,7 +10,6 @@ buffer = ReplayBuffer(capacity=CAPACITY)
 
 for t, classes in enumerate(tasks):
 
-    # Interleave the task's classes in batches, like a real stream
     labels_all = torch.tensor(classes).repeat_interleave(SAMPLES_PER_CLASS)
     labels_all = labels_all[torch.randperm(len(labels_all))]
 
