@@ -24,7 +24,6 @@ test_dataset = datasets.CIFAR10(
     transform=transform
 )
 
-# Create data loaders
 train_loader = DataLoader(
     train_dataset,
     batch_size=64,
@@ -37,7 +36,6 @@ test_loader = DataLoader(
     shuffle=False
 )
 
-# Inspect dataset
 print("Training samples:", len(train_dataset))
 print("Testing samples:", len(test_dataset))
 
