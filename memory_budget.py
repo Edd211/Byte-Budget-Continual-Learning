@@ -1,5 +1,5 @@
 # memory_budget.py
-# Single source of truth: byte accounting lives in continual_learning/der.py
+# See byte continual_learning/der.py
 from continual_learning.der import bytes_per_sample
 
 NUM_CLASSES = 10
