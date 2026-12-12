@@ -10,9 +10,6 @@ BYTE_BUDGETS = {
     "large": 128 * 1024,
 }
 
-# What the buffers ACTUALLY store:
-#   raw:    uint8 image + 1 B label + fp16 logits
-#   latent: uint8 latent + fp16 scale + 1 B label + fp16 logits
 FORMATS = {
     "raw uint8 image (3x32x32)": bytes_per_sample(NUM_CLASSES),
     "latent 8x8x8 uint8": bytes_per_sample(NUM_CLASSES, latent_shape=(8, 8, 8)),
