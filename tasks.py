@@ -38,8 +38,6 @@ def create_tasks(dataset, verbose=True):
 
     return task_datasets
 
-
-# Importing this module has no side effects; run it directly to inspect splits.
 if __name__ == "__main__":
     from dataset import train_dataset, test_dataset
 
